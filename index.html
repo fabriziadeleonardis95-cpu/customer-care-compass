@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>amenitiz — career compass — customer care</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue:        #507FE6;
+    --blue-dark:   #2D58B8;
+    --blue-darker: #1A3A8A;
+    --blue-light:  #7BA3EF;
+    --blue-pale:   #D6E4FB;
+    --blue-bg:     #EEF4FF;
+    --gold:        #C9A96E;
+    --gold-light:  #E8D5B0;
+    --white:       #FFFFFF;
+    --gray-50:     #F7F9FE;
+    --gray-100:    #EBF0FA;
+    --gray-200:    #CFDAF5;
+    --gray-400:    #8FA6D4;
+    --gray-600:    #4A6199;
+    --gray-900:    #0D1F4A;
+    --font:        'DM Sans', sans-serif;
+    --radius:      16px;
+    --radius-sm:   10px;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--gray-50);
+    color: var(--gray-900);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── LOGIN GATE ── */
+  #gate {
+    position: fixed; inset: 0; z-index: 1000;
+    background: var(--blue-darker);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  #gate.hidden { display: none; }
+
+  .gate-bg {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .gate-blob {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .gb1 { width: 400px; height: 320px; top: -80px; left: -60px; border-radius: 60% 40% 70% 30%; }
+  .gb2 { width: 280px; height: 220px; bottom: -40px; right: -40px; border-radius: 40% 60% 30% 70%; }
+  .gb3 { width: 160px; height: 160px; top: 40%; left: 60%; border-radius: 50%; background: rgba(201,169,110,0.06); }
+  .gate-deco-tl {
+    position: absolute; top: 32px; left: 32px; opacity: 0.25;
+  }
+  .gate-deco-br {
+    position: absolute; bottom: 32px; right: 32px; opacity: 0.2;
+  }
+
+  .gate-card {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 40px 36px 36px;
+    width: 100%; max-width: 400px;
+    backdrop-filter: blur(12px);
+    animation: gateIn .4s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes gateIn {
+    from { opacity:0; transform: translateY(16px) scale(.98); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  .gate-logo {
+    font-size: 18px; font-weight: 300; color: var(--white);
+    letter-spacing: -.01em; margin-bottom: 4px;
+  }
+  .gate-title {
+    font-size: 22px; font-weight: 500; color: var(--white);
+    margin-bottom: 6px; line-height: 1.2;
+  }
+  .gate-sub {
+    font-size: 13px; color: rgba(255,255,255,0.5);
+    margin-bottom: 28px; line-height: 1.5;
+  }
+
+  .gate-field { margin-bottom: 14px; }
+  .gate-label {
+    display: block; font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: .07em;
+    color: rgba(255,255,255,0.5); margin-bottom: 6px;
+  }
+  .gate-input {
+    width: 100%; padding: 11px 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    font-family: var(--font); font-size: 14px;
+    color: var(--white);
+    outline: none; transition: border-color .15s, background .15s;
+  }
+  .gate-input::placeholder { color: rgba(255,255,255,0.3); }
+  .gate-input:focus {
+    border-color: rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.12);
+  }
+  .gate-input.error { border-color: #F08080; }
+
+  .gate-error {
+    font-size: 12px; color: #F08080;
+    margin-top: 8px; min-height: 18px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .gate-error::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F08080; flex-shrink: 0; }
+  .gate-error:empty { display: none; }
+  .gate-error:empty::before { display: none; }
+
+  .gate-btn {
+    width: 100%; margin-top: 20px;
+    padding: 13px;
+    background: var(--blue);
+    border: none; border-radius: 10px;
+    font-family: var(--font); font-size: 14px; font-weight: 500;
+    color: var(--white); cursor: pointer;
+    transition: background .15s, transform .1s;
+    letter-spacing: .01em;
+  }
+  .gate-btn:hover { background: var(--blue-dark); }
+  .gate-btn:active { transform: scale(.99); }
+
+  .gate-hint {
+    margin-top: 16px; text-align: center;
+    font-size: 11.5px; color: rgba(255,255,255,0.3);
+    line-height: 1.5;
+  }
+
+  /* ── APP (hidden until auth) ── */
+  #app { display: none; }
+  #app.visible { display: block; }
+
+  /* ── Header ── */
+  header {
+    background: var(--blue);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+  }
+  .header-bg { position: absolute; inset: 0; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.08); }
+  .blob-1 { width: 180px; height: 140px; top: -40px; left: 60px; border-radius: 60% 40% 70% 30%; }
+  .blob-2 { width: 120px; height: 100px; top: 10px; right: 200px; border-radius: 40% 60% 30% 70%; }
+  .blob-3 { width: 80px; height: 80px; bottom: -20px; right: 80px; border-radius: 50%; }
+  .deco-svg { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); opacity: 0.5; }
+  .header-inner {
+    position: relative; z-index: 1;
+    padding: 16px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%;
+  }
+  .logo { font-size: 20px; font-weight: 300; color: var(--white); letter-spacing: -.01em; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .header-tag { font-size: 12px; font-weight: 400; color: rgba(255,255,255,0.7); letter-spacing: .02em; }
+  .logout-btn {
+    font-size: 11.5px; font-weight: 400; color: rgba(255,255,255,0.5);
+    background: none; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px; padding: 4px 12px; cursor: pointer;
+    font-family: var(--font); transition: all .15s; letter-spacing: .01em;
+  }
+  .logout-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.5); }
+
+  /* ── Container ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* ── Role selector ── */
+  .selector-wrap { margin-bottom: 24px; }
+  .section-label {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--gray-400); margin-bottom: 10px;
+  }
+  .role-groups { display: flex; flex-direction: column; gap: 8px; }
+  .role-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .group-tag {
+    font-size: 10px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--gray-400); min-width: 56px;
+  }
+  .role-btn {
+    padding: 6px 14px; border-radius: 20px; font-size: 12.5px;
+    font-family: var(--font); cursor: pointer;
+    border: 1.5px solid var(--gray-200); color: var(--gray-600);
+    background: var(--white); transition: all .15s; font-weight: 400;
+  }
+  .role-btn:hover { border-color: var(--blue-light); color: var(--blue); background: var(--blue-bg); }
+  .role-btn.active { border-color: var(--blue); background: var(--blue); color: var(--white); font-weight: 500; }
+
+  /* ── Journey card ── */
+  .journey-card {
+    background: var(--blue); border-radius: var(--radius);
+    padding: 20px 24px 18px; margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .journey-card .blob { background: rgba(255,255,255,0.06); }
+  .journey-card .jb1 { width: 160px; height: 120px; top: -30px; right: 40px; border-radius: 50% 40% 60% 50%; }
+  .journey-card .jb2 { width: 80px; height: 80px; bottom: -20px; left: 20px; border-radius: 40% 60% 50% 60%; }
+  .journey-deco { position: absolute; right: 20px; bottom: 10px; opacity: 0.3; }
+  .journey-label {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: .08em; color: rgba(255,255,255,0.6); margin-bottom: 14px;
+    position: relative; z-index: 1;
+  }
+  .journey {
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto; padding-bottom: 2px; position: relative; z-index: 1;
+  }
+  .jstep { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .jcircle {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 500; flex-shrink: 0;
+  }
+  .j-past    { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.5); border: 1.5px solid rgba(255,255,255,0.2); }
+  .j-current { background: var(--white); color: var(--blue); border: 2px solid var(--white); font-weight: 600; }
+  .j-next    { background: rgba(255,255,255,0.25); color: var(--white); border: 2px solid rgba(255,255,255,0.5); }
+  .j-future  { background: transparent; color: rgba(255,255,255,0.35); border: 1.5px dashed rgba(255,255,255,0.2); }
+  .jlabel { font-size: 10px; color: rgba(255,255,255,0.5); text-align: center; margin-top: 6px; max-width: 80px; line-height: 1.3; }
+  .jlabel.current { color: var(--white); font-weight: 500; }
+  .jlabel.next    { color: rgba(255,255,255,0.75); }
+  .jarrow { width: 24px; height: 2px; background: rgba(255,255,255,0.2); flex-shrink: 0; position: relative; margin-bottom: 20px; }
+  .jarrow::after { content:''; position: absolute; right: -5px; top: -4px; border-left: 8px solid rgba(255,255,255,0.2); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  .jarrow.active { background: rgba(255,255,255,0.5); }
+  .jarrow.active::after { border-left-color: rgba(255,255,255,0.5); }
+
+  /* ── Role summary ── */
+  .role-summary {
+    background: var(--white); border: 1px solid var(--gray-100);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    margin-bottom: 16px; font-size: 13.5px; color: var(--gray-600); line-height: 1.6;
+    border-left: 3px solid var(--blue);
+  }
+  .role-summary strong { color: var(--blue-dark); font-weight: 500; display: block; margin-bottom: 3px; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--gray-100);
+  }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--gray-600); }
+  .ldot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  /* ── Comparison ── */
+  .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .col-header { padding: 10px 14px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+  .col-now  { background: var(--blue); color: var(--white); }
+  .col-next { background: var(--blue-pale); color: var(--blue-dark); }
+  .col-body { border: 1px solid var(--gray-100); border-top: none; border-radius: 0 0 var(--radius-sm) var(--radius-sm); background: var(--white); }
+  .comp-row { padding: 11px 14px; border-bottom: 1px solid var(--gray-100); }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-name { font-size: 12.5px; font-weight: 500; color: var(--gray-900); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .comp-desc { font-size: 12px; color: var(--gray-600); line-height: 1.55; }
+  .comp-na   { font-size: 12px; color: var(--gray-400); font-style: italic; }
+  .badge { font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 400; white-space: nowrap; }
+  .b-u   { background: var(--blue-bg); color: var(--blue-dark); }
+  .b-r   { background: #EDF4FF; color: var(--blue-darker); border: 1px solid var(--blue-pale); }
+  .b-s   { background: #FFF8ED; color: #7A4F00; }
+  .b-new { background: var(--gold-light); color: #5C3A00; font-weight: 500; }
+
+  @media (max-width: 700px) {
+    .comparison { grid-template-columns: 1fr; }
+    .header-inner { padding: 14px 20px; }
+    .container { padding: 16px 16px 40px; }
+    .gate-card { padding: 32px 24px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-bg">
+    <div class="gate-blob gb1"></div>
+    <div class="gate-blob gb2"></div>
+    <div class="gate-blob gb3"></div>
+    <svg class="gate-deco-tl" width="48" height="48" viewBox="0 0 48 48" fill="none">
+      <path d="M24 3 L26 22 L45 24 L26 26 L24 45 L22 26 L3 24 L22 22 Z" stroke="#C9A96E" stroke-width="1" fill="none"/>
+    </svg>
+    <svg class="gate-deco-br" width="80" height="40" viewBox="0 0 80 40" fill="none">
+      <path d="M4 20 Q20 4 40 20 Q60 36 76 20" stroke="#C9A96E" stroke-width="1" fill="none"/>
+      <path d="M12 28 Q28 12 48 28" stroke="#C9A96E" stroke-width="0.8" fill="none" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="gate-card">
+    <div class="gate-logo">amenitiz</div>
+    <div class="gate-title">Career Compass</div>
+    <div class="gate-sub">Sign in with your Amenitiz email to access your career framework.</div>
+
+    <div class="gate-field">
+      <label class="gate-label" for="gate-email">Work email</label>
+      <input class="gate-input" type="email" id="gate-email" placeholder="you@amenitiz.com" autocomplete="email">
+    </div>
+
+    <div class="gate-field">
+      <label class="gate-label" for="gate-password">Password</label>
+      <input class="gate-input" type="password" id="gate-password" placeholder="••••••••••••" autocomplete="current-password">
+    </div>
+
+    <div class="gate-error" id="gate-error"></div>
+
+    <button class="gate-btn" id="gate-submit">Access Career Compass</button>
+
+    <div class="gate-hint">Access restricted to @amenitiz.com accounts</div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+
+<header>
+  <div class="header-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <svg class="deco-svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
+      <path d="M30 4 L32 28 L56 30 L32 32 L30 56 L28 32 L4 30 L28 28 Z" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.6"/>
+    </svg>
+  </div>
+  <div class="header-inner">
+    <div class="logo">amenitiz</div>
+    <div class="header-right">
+      <div class="header-tag">career compass — customer care</div>
+      <button class="logout-btn" id="logout-btn">sign out</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="selector-wrap">
+    <div class="section-label">select your role</div>
+    <div class="role-groups" id="roleGroups"></div>
+  </div>
+
+  <div class="journey-card">
+    <div class="blob jb1"></div>
+    <div class="blob jb2"></div>
+    <svg class="journey-deco" width="50" height="50" viewBox="0 0 50 50" fill="none">
+      <path d="M10 25 Q18 8 25 25 Q32 42 40 25" stroke="#C9A96E" stroke-width="1.2" fill="none"/>
+      <path d="M15 35 Q22 18 30 35" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.5"/>
+    </svg>
+    <div class="journey-label">your career path</div>
+    <div class="journey" id="journey"></div>
+  </div>
+
+  <div class="role-summary" id="roleSummary"></div>
+
+  <div class="legend">
+    <div class="leg"><div class="ldot" style="background:#EEF4FF;border:1px solid #7BA3EF"></div>universal competency</div>
+    <div class="leg"><div class="ldot" style="background:#EDF4FF;border:1px solid #507FE6"></div>role-specific</div>
+    <div class="leg"><div class="ldot" style="background:#FFF8ED;border:1px solid #C9A96E"></div>seniority-gated</div>
+    <div class="leg"><div class="ldot" style="background:#E8D5B0;border:1px solid #C9A96E"></div>new at next level</div>
+  </div>
+
+  <div class="comparison" id="comparison"></div>
+
+</div>
+</div>
+
+<script>
+// ── AUTH ──────────────────────────────────────────────────────────────────────
+const PASS = 'Raisethebar';
+const DOMAIN = '@amenitiz.com';
+const SESSION_KEY = 'cc_care_auth';
+
+function checkSession() {
+  return sessionStorage.getItem(SESSION_KEY) === '1';
+}
+
+function unlock() {
+  sessionStorage.setItem(SESSION_KEY, '1');
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('app').classList.add('visible');
+}
+
+function lock() {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('gate').classList.remove('hidden');
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('gate-email').value = '';
+  document.getElementById('gate-password').value = '';
+  document.getElementById('gate-error').textContent = '';
+}
+
+document.getElementById('gate-submit').addEventListener('click', function() {
+  const email = document.getElementById('gate-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('gate-password').value;
+  const errEl = document.getElementById('gate-error');
+  const emailEl = document.getElementById('gate-email');
+  const passEl  = document.getElementById('gate-password');
+
+  emailEl.classList.remove('error');
+  passEl.classList.remove('error');
+  errEl.textContent = '';
+
+  if (!email.endsWith(DOMAIN)) {
+    emailEl.classList.add('error');
+    errEl.textContent = 'Please use your @amenitiz.com email address.';
+    return;
+  }
+  if (pass !== PASS) {
+    passEl.classList.add('error');
+    errEl.textContent = 'Incorrect password. Please try again.';
+    return;
+  }
+  unlock();
+});
+
+// Allow Enter key on both fields
+['gate-email','gate-password'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('gate-submit').click();
+  });
+});
+
+document.getElementById('logout-btn').addEventListener('click', lock);
+
+// Check existing session on load
+if (checkSession()) unlock();
+
+// ── APP ───────────────────────────────────────────────────────────────────────
+
+const U="Universal",R="Role-specific",S="Seniority-gated";
+
+const roles = {
+  customer_care_specialist: {
+    label: "Customer Care Specialist",
+    level: "IC2",
+    track: "IC",
+    nextId: "sr_customer_care_specialist",
+    nextLabel: "Sr Customer Care Specialist",
+    nextLevel: "IC3",
+    journeyIds: ["customer_care_specialist", "sr_customer_care_specialist", "customer_care_team_leader", "customer_care_manager", "head_of_care", "vp_of_care"],
+    summary: "Provides front-line support to Amenitiz clients, ensuring product adoption and customer satisfaction. Troubleshoots issues, guides users and fosters strong client relationships. Collaborates with internal teams to improve support processes and enhance the overall customer experience.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Completes support tasks on time with guidance. Prioritises daily workload, pays attention to detail and follows established care processes consistently.",next:"Optimises own workflows autonomously. Manages a higher-complexity ticket queue efficiently, identifies process inefficiencies and proposes improvements."},
+      {name:"Business Acumen",type:"Universal",now:"Understands key SaaS and hospitality metrics (C-SAT, NPS, contact rate, retention). Recognises the immediate impact of own support quality on customer satisfaction.",next:"Applies SaaS metrics in day-to-day decisions. Understands the broader implications of support quality on retention, churn and LTV."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback, understands customer needs and focuses on delivering value in every interaction.",next:"Proactively anticipates customer needs before they escalate. Builds trust with complex accounts and influences customer decisions through deep understanding of their context."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies in-depth product knowledge to meet customer needs. Communicates product value effectively and aligns solutions with customer goals.",next:"Applies expert-level product knowledge to handle the most complex customer scenarios. Acts as product reference for junior specialists and contributes structured feedback to Product."},
+      {name:"Customer Empathy & Communication",type:"Role-specific",now:"Demonstrates active listening and acknowledges customer emotions appropriately. Communicates in a warm, clear and human tone.",next:"Provides highly personalised assistance that recognises context, prior interactions and customer preferences. Uses advanced emotional intelligence to de-escalate and build loyalty."},
+      {name:"Problem Investigation & Troubleshooting",type:"Role-specific",now:"Investigates customer issues using established processes and tools. Identifies root causes and applies standard solutions.",next:"Leverages expertise to independently diagnose complex customer issues, identify root causes and provide workarounds. Acts as escalation point for the team."},
+      {name:"CRM Architecture",type:"Role-specific",now:"Navigates the CRM to log customer interactions, update records and follow established workflows. Accesses customer information quickly to provide accurate support.",next:"Uses the CRM independently to manage complex cases and ensure smooth case progression. Utilises CRM features (filters, views, notes, timelines) to drive resolution quality."},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Demonstrates active listening and empathy. Addresses immediate customer needs and resolves minor conflicts constructively.",next:"Maintains strong relationships by understanding and addressing the complex needs of customers. Resolves interpersonal issues and promotes loyalty through trust-building communication."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Presents ideas clearly to peers, gaining support for simple solutions.",next:"Persuades stakeholders through logical reasoning and data-driven arguments. Acts as a trusted voice in cross-functional conversations about the customer experience."},
+    ]
+  },
+  sr_customer_care_specialist: {
+    label: "Sr Customer Care Specialist",
+    level: "IC3",
+    track: "IC",
+    nextId: "customer_care_team_leader",
+    nextLabel: "Customer Care Team Leader",
+    nextLevel: "M3",
+    journeyIds: ["customer_care_specialist", "sr_customer_care_specialist", "customer_care_team_leader", "customer_care_manager", "head_of_care", "vp_of_care"],
+    summary: "A key player in delivering exceptional customer support while driving process improvements, mentoring team members and optimising the overall support experience. Expert-level problem-solving combined with a proactive approach to reducing inefficiencies, with deep understanding of the Amenitiz platform and customer needs.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises own workflows autonomously. Manages a higher-complexity ticket queue efficiently, identifies process inefficiencies and proposes improvements.",next:"[Terminal or → Team Leader path] Optimises own workflows autonomously. Manages a higher-complexity ticket queue efficiently, identifies process inefficiencies and proposes improvements."},
+      {name:"Business Acumen",type:"Universal",now:"Applies SaaS metrics in day-to-day decisions. Understands the broader implications of support quality on retention, churn and LTV.",next:"[Terminal or → Team Leader path] Applies SaaS metrics in day-to-day decisions. Understands the broader implications of support quality on retention, churn and LTV."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively anticipates customer needs before they escalate. Builds trust with complex accounts and influences customer decisions through deep understanding of their context.",next:"[Terminal or → Team Leader path] Proactively anticipates customer needs before they escalate. Builds trust with complex accounts and influences customer decisions through deep understanding of their context."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies expert-level product knowledge to handle the most complex customer scenarios. Acts as product reference for junior specialists and contributes structured feedback to Product.",next:"[Terminal or → Team Leader path] Applies expert-level product knowledge to handle the most complex customer scenarios. Acts as product reference for junior specialists and contributes structured feedback to Product."},
+      {name:"Customer Empathy & Communication",type:"Role-specific",now:"Provides highly personalised assistance that recognises context, prior interactions and customer preferences. Uses advanced emotional intelligence to de-escalate and build loyalty.",next:"[Terminal or → Team Leader path] Provides highly personalised assistance that recognises context, prior interactions and customer preferences. Uses advanced emotional intelligence to de-escalate and build loyalty."},
+      {name:"Problem Investigation & Troubleshooting",type:"Role-specific",now:"Leverages expertise to independently diagnose complex customer issues, identify root causes and provide workarounds. Acts as escalation point for the team.",next:"[Terminal or → Team Leader path] Leverages expertise to independently diagnose complex customer issues, identify root causes and provide workarounds. Acts as escalation point for the team."},
+      {name:"CRM Architecture",type:"Role-specific",now:"Uses the CRM independently to manage complex cases and ensure smooth case progression. Utilises CRM features (filters, views, notes, timelines) to drive resolution quality.",next:"[Terminal or → Team Leader path] Uses the CRM independently to manage complex cases and ensure smooth case progression. Utilises CRM features (filters, views, notes, timelines) to drive resolution quality."},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Maintains strong relationships by understanding and addressing the complex needs of customers. Resolves interpersonal issues and promotes loyalty through trust-building communication.",next:"[Terminal or → Team Leader path] Maintains strong relationships by understanding and addressing the complex needs of customers. Resolves interpersonal issues and promotes loyalty through trust-building communication."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Persuades stakeholders through logical reasoning and data-driven arguments. Acts as a trusted voice in cross-functional conversations about the customer experience.",next:"[Terminal or → Team Leader path] Persuades stakeholders through logical reasoning and data-driven arguments. Acts as a trusted voice in cross-functional conversations about the customer experience."},
+    ]
+  },
+  automation_and_ai_specialist: {
+    label: "Automation & AI Specialist",
+    level: "IC2",
+    track: "IC",
+    nextId: "care_operations_and_ai_lead",
+    nextLabel: "Care Operations & AI Lead",
+    nextLevel: "IC3",
+    journeyIds: ["automation_and_ai_specialist", "care_operations_and_ai_lead", "workforce_and_tooling_manager", "head_of_care", "vp_of_care"],
+    summary: "Supports Customer Care by improving tools, workflows and automation to boost efficiency and customer experience. Maintains support systems, monitors AI accuracy, troubleshoots issues and identifies opportunities for process improvements. Acts as first-line support and collaborates with teams to ensure smooth operations.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Completes automation and tooling tasks on time with guidance. Prioritises daily work, understands workflows and identifies inefficiencies.",next:"Owns and maintains all production workflows supporting Care operations. Monitors automation health, troubleshoots failures and iterates on existing flows autonomously."},
+      {name:"Business Acumen",type:"Universal",now:"Understands key SaaS and Care metrics (C-SAT, contact rate, resolution rate). Recognises the immediate impact of automation quality on team efficiency.",next:"Applies Care metrics to prioritise automation investments. Understands how tooling decisions impact agent productivity, resolution quality and customer satisfaction at scale."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems by improving the tools and automations that support the care team.",next:"Drives automation and AI improvements that directly enhance the customer experience. Surfaces insights from data to ensure the care infrastructure serves both agents and customers effectively."},
+      {name:"Innovation Mindset",type:"Role-specific",now:"Proposes simple improvements to existing processes. Applies creativity to solve immediate automation challenges.",next:"Designs and builds new tools, dashboards or internal apps that improve agent productivity and customer experience. Thinks outside the box and identifies solutions that don't yet exist."},
+      {name:"Analytical Thinking",type:"Role-specific",now:"Collects and interprets data to identify trends or patterns with supervision. Tracks basic performance metrics.",next:"Owns Care performance reporting (weekly reports, SLA tracking, trend analysis). Surfaces insights from data to leadership — flags risks, opportunities and wins proactively."},
+      {name:"System Thinking",type:"Role-specific",now:"Understands how components relate within different areas, teams and systems.",next:"Understands how all systems connect — Intercom, n8n, Supabase, Replit, CRM — and diagnoses issues across the full stack independently. Acts as the internal subject-matter expert on automation."},
+      {name:"Performance Optimisation",type:"Role-specific",now:"Identifies basic performance issues and applies simple optimisations under guidance.",next:"Monitors AI resolution rates and conversation quality for Fin AI. Identifies content gaps, escalation patterns and accuracy issues. Drives improvements to automation performance proactively."},
+      {name:"Planning & Execution",type:"Seniority-gated",now:"Develops basic plans to meet objectives. Manages resources effectively for small-scale projects.",next:"Manages multiple workstreams simultaneously — Intercom configuration, automation maintenance, reporting and process improvement. Deploys new channel processes as directed by leadership."},
+      {name:"Risk Management",type:"Seniority-gated",now:"Identifies and reports risks within their scope. Escalates tooling issues promptly.",next:"Proactively monitors automation health and AI quality to prevent issues before they impact the team. Maintains documentation so the team stays aligned on how systems work."},
+    ]
+  },
+  care_operations_and_ai_lead: {
+    label: "Care Operations & AI Lead",
+    level: "IC3",
+    track: "IC",
+    nextId: "workforce_and_tooling_manager",
+    nextLabel: "Workforce & Tooling Manager",
+    nextLevel: "M4",
+    journeyIds: ["automation_and_ai_specialist", "care_operations_and_ai_lead", "workforce_and_tooling_manager", "head_of_care", "vp_of_care"],
+    summary: "Owns the operational infrastructure behind Customer Care — the tools, workflows, automations and AI systems that power how the team works every day. Primary point of contact for Intercom configuration and strategy. Manages the automation layer (n8n, Supabase, Replit), monitors performance through dashboards and drives process improvements that directly impact agent productivity, resolution quality and customer satisfaction.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Owns and maintains all production workflows supporting Care operations. Monitors automation health, troubleshoots failures and iterates on existing flows autonomously.",next:"Defines operational standards for the Care automation layer. Leads complex automation redesigns and drives continuous improvement culture across the function."},
+      {name:"Business Acumen",type:"Universal",now:"Applies Care metrics to prioritise automation investments. Understands how tooling decisions impact agent productivity, resolution quality and customer satisfaction.",next:"Uses Care performance data to shape automation strategy. Contributes to cross-functional planning and ensures the tech stack supports the business's growth."},
+      {name:"Customer Centricity",type:"Universal",now:"Drives automation and AI improvements that directly enhance the customer experience. Surfaces insights from data to ensure the care infrastructure serves both agents and customers.",next:"Champions automation and AI as tools to deliver a better customer experience. Ensures every system change is evaluated through the lens of agent productivity and customer outcome."},
+      {name:"Innovation Mindset",type:"Role-specific",now:"Designs and builds new tools, dashboards or internal apps that improve agent productivity and customer experience.",next:"Leads innovation in the Care tech stack. Identifies and tests emerging AI and automation capabilities and recommends improvements that keep Amenitiz ahead of the curve."},
+      {name:"Analytical Thinking",type:"Role-specific",now:"Owns Care performance reporting (weekly reports, SLA tracking, trend analysis). Surfaces insights from data to leadership.",next:"Defines the analytics framework for Care operations. Builds scalable dashboards and drives data-driven decisions across the Care leadership team."},
+      {name:"System Thinking",type:"Role-specific",now:"Understands how all systems connect and diagnoses issues across the full stack independently. Acts as the internal subject-matter expert on automation.",next:"Designs the architecture of the Care automation ecosystem. Ensures systems are scalable, documented and resilient. Leads cross-functional tooling decisions with Product and Engineering."},
+      {name:"Performance Optimisation",type:"Role-specific",now:"Monitors AI resolution rates and conversation quality. Identifies content gaps and drives improvements to automation performance proactively.",next:"Defines performance benchmarks for AI and automation across Care. Leads the AI strategy execution and contributes to roadmap decisions on Fin AI and automation tooling."},
+      {name:"Planning & Execution",type:"Seniority-gated",now:"Manages multiple workstreams simultaneously and deploys new channel processes as directed by leadership.",next:"Owns the planning and execution of Care technology initiatives. Coordinates with Product, Engineering and RevOps to deliver tooling projects on time and on scope."},
+      {name:"Risk Management",type:"Seniority-gated",now:"Proactively monitors automation health and AI quality to prevent issues before they impact the team.",next:"Defines risk management standards for the Care tech stack. Ensures business continuity through robust monitoring, documentation and incident response processes."},
+    ]
+  },
+  quality_assurance_specialist: {
+    label: "Quality Assurance Specialist",
+    level: "IC2",
+    track: "IC",
+    nextId: "sr_quality_assurance_specialist",
+    nextLabel: "Sr Quality Assurance Specialist",
+    nextLevel: "IC3",
+    journeyIds: ["quality_assurance_specialist", "sr_quality_assurance_specialist", "knowledge_manager"],
+    summary: "Ensures the delivery of high-quality service at Amenitiz by implementing quality assurance processes, executing test plans, analysing performance data and working with cross-functional teams to maintain industry standards and improve reliability.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Completes QA tasks on time with guidance. Pays attention to detail and follows established quality processes consistently.",next:"Optimises QA workflows and balances multiple priorities efficiently. Maintains high attention to detail, identifying and correcting errors proactively."},
+      {name:"Business Acumen",type:"Universal",now:"Understands how QA contributes to customer satisfaction and team performance. Recognises the immediate impact of quality issues on the customer experience.",next:"Applies quality metrics in day-to-day decisions. Understands the broader implications of QA performance on CSAT, NPS and operational efficiency."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback and focuses on delivering support that meets quality standards.",next:"Proactively identifies quality gaps that impact the customer experience and proposes systemic improvements."},
+      {name:"Quality Focus",type:"Role-specific",now:"Completes tasks according to defined quality standards. Identifies and reports quality issues in own outputs.",next:"Ensures deliverables consistently meet or exceed standards. Supports others on quality processes and best practices. Drives QA improvements across the team."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies in-depth product knowledge to evaluate support quality accurately and flag gaps between product behaviour and agent responses.",next:"Uses expert-level product knowledge to design QA criteria that reflect real customer needs and complex product scenarios."},
+      {name:"Pedagogy & Facilitation",type:"Role-specific",now:"Demonstrates understanding of fundamental teaching methods. Delivers pre-designed learning content to small groups with guidance.",next:"Designs and facilitates QA feedback sessions tailored to specific audience needs. Uses a variety of methods to enhance agent learning from quality reviews."},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Demonstrates active listening and empathy. Addresses immediate needs and resolves minor conflicts constructively.",next:"Maintains strong relationships with agents and team leads by delivering quality feedback constructively and promoting a culture of improvement."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Presents QA findings clearly to peers, gaining support for quality improvements.",next:"Persuades stakeholders through logical reasoning and data-driven arguments. Drives adoption of quality standards across the team."},
+    ]
+  },
+  sr_quality_assurance_specialist: {
+    label: "Sr Quality Assurance Specialist",
+    level: "IC3",
+    track: "IC",
+    nextId: "knowledge_manager",
+    nextLabel: "Knowledge Manager",
+    nextLevel: "M4",
+    journeyIds: ["quality_assurance_specialist", "sr_quality_assurance_specialist", "knowledge_manager"],
+    summary: "Defines and implements quality strategies to ensure Amenitiz's products and services meet high standards. Oversees QA processes, analyses data to identify areas for improvement and collaborates with cross-functional teams to optimise workflows. Supports team training and drives innovation in quality control processes.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises QA workflows and balances multiple priorities efficiently. Maintains high attention to detail, identifying and correcting errors proactively.",next:"Sets standards across the function. Optimises QA workflows and balances multiple priorities efficiently. Maintains high attention to detail, identifying and correcting errors proactively."},
+      {name:"Business Acumen",type:"Universal",now:"Applies quality metrics in day-to-day decisions. Understands the broader implications of QA performance on CSAT, NPS and operational efficiency.",next:"Sets standards across the function. Applies quality metrics in day-to-day decisions. Understands the broader implications of QA performance on CSAT, NPS and operational efficiency."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively identifies quality gaps that impact the customer experience and proposes systemic improvements.",next:"Sets standards across the function. Proactively identifies quality gaps that impact the customer experience and proposes systemic improvements."},
+      {name:"Quality Focus",type:"Role-specific",now:"Ensures deliverables consistently meet or exceed standards. Supports others on quality processes and best practices. Drives QA improvements across the team.",next:"Sets standards across the function. Ensures deliverables consistently meet or exceed standards. Supports others on quality processes and best practices. Drives QA improvements across the team."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Uses expert-level product knowledge to design QA criteria that reflect real customer needs and complex product scenarios.",next:"Sets standards across the function. Uses expert-level product knowledge to design QA criteria that reflect real customer needs and complex product scenarios."},
+      {name:"Pedagogy & Facilitation",type:"Role-specific",now:"Designs and facilitates QA feedback sessions tailored to specific audience needs. Uses a variety of methods to enhance agent learning from quality reviews.",next:"Sets standards across the function. Designs and facilitates QA feedback sessions tailored to specific audience needs. Uses a variety of methods to enhance agent learning from quality reviews."},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Maintains strong relationships with agents and team leads by delivering quality feedback constructively and promoting a culture of improvement.",next:"Sets standards across the function. Maintains strong relationships with agents and team leads by delivering quality feedback constructively and promoting a culture of improvement."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Persuades stakeholders through logical reasoning and data-driven arguments. Drives adoption of quality standards across the team.",next:"Sets standards across the function. Persuades stakeholders through logical reasoning and data-driven arguments. Drives adoption of quality standards across the team."},
+    ]
+  },
+  training_specialist: {
+    label: "Training Specialist",
+    level: "IC2",
+    track: "IC",
+    nextId: "sr_training_specialist",
+    nextLabel: "Sr Training Specialist",
+    nextLevel: "IC3",
+    journeyIds: ["training_specialist", "sr_training_specialist", "knowledge_manager"],
+    summary: "Designs and delivers training programmes to support employee development and knowledge-sharing at Amenitiz. Creates training materials, conducts sessions, evaluates effectiveness and collaborates with teams to enhance onboarding and skill development.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Completes training tasks on time with guidance. Prioritises daily work and follows established learning & development processes.",next:"Optimises training delivery and content workflows. Manages multiple priorities efficiently and identifies inefficiencies in learning processes."},
+      {name:"Business Acumen",type:"Universal",now:"Understands how training impacts employee performance and customer satisfaction. Recognises the immediate link between knowledge gaps and support quality.",next:"Applies L&D metrics in day-to-day decisions. Understands the broader implications of training effectiveness on team performance, ramp time and CSAT."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to agent feedback to understand learning needs and focuses on delivering training that improves customer outcomes.",next:"Proactively identifies skill gaps that impact the customer experience and designs training interventions before they become problems."},
+      {name:"Content Creation",type:"Role-specific",now:"Writes clear and concise training content with guidance. Creates simple audiovisual materials using basic tools. Ensures adherence to brand guidelines.",next:"Develops engaging training content tailored to specific audiences. Produces professional-quality materials. Measures content effectiveness using analytics."},
+      {name:"Pedagogy & Facilitation",type:"Role-specific",now:"Demonstrates understanding of fundamental teaching and facilitation methods. Delivers pre-designed learning content to small groups with guidance.",next:"Designs and facilitates learning sessions tailored to specific audience needs. Utilises a variety of teaching methods and tools to maximise learner engagement and retention."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies in-depth product knowledge to ensure training content is accurate, relevant and aligned with customer needs.",next:"Uses expert-level product knowledge to design advanced training scenarios. Ensures training content stays current as the product evolves and contributes feedback to Product."},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Demonstrates active listening and empathy. Addresses immediate team needs and resolves minor conflicts constructively.",next:"Maintains strong relationships with agents, team leads and managers. Drives training adoption through trust-based communication and constructive feedback."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Presents training ideas clearly to peers, gaining support for learning initiatives.",next:"Persuades stakeholders through logical reasoning and evidence of training impact. Drives a culture of continuous learning across the Care team."},
+    ]
+  },
+  sr_training_specialist: {
+    label: "Sr Training Specialist",
+    level: "IC3",
+    track: "IC",
+    nextId: "knowledge_manager",
+    nextLabel: "Knowledge Manager",
+    nextLevel: "M4",
+    journeyIds: ["training_specialist", "sr_training_specialist", "knowledge_manager"],
+    summary: "Leads the internal training strategy, developing advanced learning programmes to enhance employee skills and improve overall performance. Creates and optimises training materials, delivers interactive sessions and assesses the impact of learning initiatives. Works closely with stakeholders to identify skill gaps and foster a culture of continuous learning.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises training delivery and content workflows. Manages multiple priorities efficiently and identifies inefficiencies in learning processes.",next:"Shapes the L&D strategy. Optimises training delivery and content workflows. Manages multiple priorities efficiently and identifies inefficiencies in learning processes."},
+      {name:"Business Acumen",type:"Universal",now:"Applies L&D metrics in day-to-day decisions. Understands the broader implications of training effectiveness on team performance, ramp time and CSAT.",next:"Shapes the L&D strategy. Applies L&D metrics in day-to-day decisions. Understands the broader implications of training effectiveness on team performance, ramp time and CSAT."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively identifies skill gaps that impact the customer experience and designs training interventions before they become problems.",next:"Shapes the L&D strategy. Proactively identifies skill gaps that impact the customer experience and designs training interventions before they become problems."},
+      {name:"Content Creation",type:"Role-specific",now:"Develops engaging training content tailored to specific audiences. Produces professional-quality materials. Measures content effectiveness using analytics.",next:"Shapes the L&D strategy. Develops engaging training content tailored to specific audiences. Produces professional-quality materials. Measures content effectiveness using analytics."},
+      {name:"Pedagogy & Facilitation",type:"Role-specific",now:"Designs and facilitates learning sessions tailored to specific audience needs. Utilises a variety of teaching methods and tools to maximise learner engagement and retention.",next:"Shapes the L&D strategy. Designs and facilitates learning sessions tailored to specific audience needs. Utilises a variety of teaching methods and tools to maximise learner engagement and retention."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Uses expert-level product knowledge to design advanced training scenarios. Ensures training content stays current as the product evolves and contributes feedback to Product.",next:"Shapes the L&D strategy. Uses expert-level product knowledge to design advanced training scenarios. Ensures training content stays current as the product evolves and contributes feedback to Product."},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Maintains strong relationships with agents, team leads and managers. Drives training adoption through trust-based communication and constructive feedback.",next:"Shapes the L&D strategy. Maintains strong relationships with agents, team leads and managers. Drives training adoption through trust-based communication and constructive feedback."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Persuades stakeholders through logical reasoning and evidence of training impact. Drives a culture of continuous learning across the Care team.",next:"Shapes the L&D strategy. Persuades stakeholders through logical reasoning and evidence of training impact. Drives a culture of continuous learning across the Care team."},
+    ]
+  },
+  sr_workforce_management_specialist: {
+    label: "Sr Workforce Management Specialist",
+    level: "IC3",
+    track: "IC",
+    nextId: "workforce_and_tooling_manager",
+    nextLabel: "Workforce & Tooling Manager",
+    nextLevel: "M4",
+    journeyIds: ["sr_workforce_management_specialist", "workforce_and_tooling_manager", "head_of_care", "vp_of_care"],
+    summary: "Drives strategic workforce planning, optimising staffing, forecasting and real-time operations to enhance efficiency and service levels. Provides data-driven insights, mentors junior team members and collaborates with leadership to improve workforce strategies and overall team performance.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises workforce planning processes and balances multiple priorities efficiently. Maintains high attention to detail in forecasting and scheduling.",next:"Defines operational standards for the workforce management function. Leads complex process redesigns and drives continuous improvement across staffing and tooling operations."},
+      {name:"Business Acumen",type:"Universal",now:"Applies workforce metrics (occupancy, shrinkage, service levels) in day-to-day decisions. Understands the broader implications of staffing accuracy on team performance.",next:"Integrates workforce and tooling metrics into strategic planning. Understands the broader business implications of staffing efficiency on cost, CSAT and scalability."},
+      {name:"Customer Centricity",type:"Universal",now:"Ensures staffing levels support the team's ability to deliver high-quality customer service consistently.",next:"Designs workforce and tooling solutions that enable the Care team to deliver exceptional customer experiences at scale."},
+      {name:"Analytical Thinking",type:"Role-specific",now:"Analyses data effectively to inform staffing decisions and solve workforce planning problems.",next:"Applies advanced analysis to drive workforce and tooling insights. Builds scalable dashboards and forecasting models that are clean, reliable and decision-useful."},
+      {name:"Innovation Mindset",type:"Role-specific",now:"Identifies and implements innovative solutions to workforce planning challenges. Encourages creative thinking within the team.",next:"Leads the adoption of new workforce management and tooling technologies. Identifies automation opportunities and drives their implementation across Care operations."},
+      {name:"Quality Focus",type:"Role-specific",now:"Ensures workforce planning deliverables consistently meet or exceed standards. Supports others on WFM processes and best practices.",next:"Designs and implements quality frameworks for workforce planning and Care tooling. Monitors and evaluates metrics to ensure compliance and continuous improvement."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Persuades stakeholders through logical reasoning and data-driven arguments on workforce planning matters.",next:"Influences cross-functional teams and drives consensus on staffing strategy, tooling investments and operational improvements."},
+      {name:"Planning & Execution",type:"Seniority-gated",now:"Owns complex workforce planning projects. Manages multiple workstreams — forecasting, scheduling, real-time management — simultaneously.",next:"Defines and executes the roadmap for workforce and tooling initiatives. Ensures delivery against Care operational KPIs through structured planning and clear accountability."},
+    ]
+  },
+  customer_care_team_leader: {
+    label: "Customer Care Team Leader",
+    level: "M3",
+    track: "Manager",
+    nextId: "customer_care_manager",
+    nextLabel: "Customer Care Manager",
+    nextLevel: "M4",
+    journeyIds: ["customer_care_specialist", "sr_customer_care_specialist", "customer_care_team_leader", "customer_care_manager", "head_of_care", "vp_of_care"],
+    summary: "Responsible for recruiting, onboarding, training and managing a high-performing team of customer care agents. Ensures team members develop the necessary product and industry knowledge to deliver excellent support. Focuses on enhancing team productivity, maintaining quality standards and improving CSAT and NPS metrics through continuous coaching and performance evaluations.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Monitors team operational efficiency. Ensures support requests are handled within SLA. Identifies process gaps and implements improvements.",next:"Defines and optimises Care team workflows. Identifies systemic bottlenecks and implements scalable improvements. Sets team productivity and quality benchmarks."},
+      {name:"Business Acumen",type:"Universal",now:"Applies Care metrics (CSAT, NPS, FRT) in day-to-day team decisions. Understands how team performance impacts customer satisfaction.",next:"Integrates Care metrics into team planning and reporting. Understands the broader business implications of support quality on retention and company growth."},
+      {name:"Customer Centricity",type:"Universal",now:"Ensures the team maintains a customer-first approach in all interactions. Models empathy and solution-oriented communication in coaching sessions.",next:"Builds a customer-first culture within the Care team. Ensures customer insights systematically feed back into support strategy and process design."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies in-depth product knowledge to support the team in complex customer situations. Ensures team members have the product expertise needed to resolve issues effectively.",next:"Aligns product expertise with team strategy. Ensures the team's product knowledge stays current and contributes structured feedback to Product on gaps that drive support volume."},
+      {name:"Quality Focus",type:"Role-specific",now:"Ensures deliverables consistently meet or exceed quality standards. Reviews team outputs and provides structured feedback.",next:"Designs and implements quality assurance frameworks. Monitors and evaluates quality metrics to ensure compliance and drive continuous improvement."},
+      {name:"Investigation & Troubleshooting",type:"Role-specific",now:"Oversees complex or systemic issues, ensuring proper diagnosis and timely escalation. Guides team members in troubleshooting and escalation protocols.",next:"Defines escalation frameworks and ensures the team has the skills to handle complex cases independently. Acts as ultimate escalation point for the most critical customer issues."},
+      {name:"CRM Architecture",type:"Role-specific",now:"Ensures consistent and high-quality CRM usage across the team. Analyses CRM data to identify patterns, trends and opportunities to improve support.",next:"Uses CRM trends and performance data to shape support strategies. Defines and implements CRM policies, workflows and standards across the team."},
+      {name:"Customer Empathy & Communication",type:"Role-specific",now:"Coaches agents on empathy, tone and human connection in customer interactions. Reviews and provides feedback on interaction quality with emphasis on personalisation.",next:"Shapes the support strategy to balance automation with meaningful human interactions. Leads initiatives that promote empathy, personalisation and connection across all channels."},
+      {name:"Analytical Thinking",type:"Seniority-gated",now:"Analyses data effectively to inform team decisions and solve support problems.",next:"Applies advanced analysis to drive insights and actionable strategies. Builds scalable reporting that is clean, reliable and decision-useful for leadership."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Persuades stakeholders through logical reasoning and data-driven arguments. Gains team buy-in on process changes and new approaches.",next:"Influences cross-functional teams and drives consensus for Care initiatives. Represents the team's perspective in leadership discussions with confidence and evidence."},
+    ]
+  },
+  customer_care_manager: {
+    label: "Customer Care Manager",
+    level: "M4",
+    track: "Manager",
+    nextId: "head_of_care",
+    nextLabel: "Head of Care",
+    nextLevel: "M5",
+    journeyIds: ["customer_care_team_leader", "customer_care_manager", "head_of_care", "vp_of_care"],
+    summary: "Leads a team of agents and team leaders, ensuring customer satisfaction remains at a world-class level. Focuses on reducing churn, maintaining low first reply times and achieving high phone answer rates. Coaches and develops the team, establishes a customer-first culture and monitors performance to implement strategies that improve satisfaction and operational efficiency.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Defines and optimises Care team workflows. Identifies systemic bottlenecks and implements scalable improvements. Sets team productivity and quality benchmarks.",next:"Sets operational standards for the entire Care function. Leads complex process redesigns and ensures delivery against company-level service KPIs."},
+      {name:"Business Acumen",type:"Universal",now:"Integrates Care metrics into team planning and reporting. Understands the broader business implications of support quality on retention and company growth.",next:"Anticipates the impact of Care performance on company strategy. Integrates support metrics into strategic planning and shapes Care strategy with business insights."},
+      {name:"Customer Centricity",type:"Universal",now:"Builds a customer-first culture within the Care team. Ensures customer insights systematically feed back into support strategy and process design.",next:"Champions a customer-first culture across the entire Care function. Ensures the customer voice shapes product, process and business decisions at the highest level."},
+      {name:"Quality Focus",type:"Role-specific",now:"Designs and implements quality assurance frameworks. Monitors and evaluates quality metrics to ensure compliance and drive continuous improvement.",next:"Sets the quality philosophy for the Care function. Ensures every customer interaction meets the highest standards and builds systemic quality controls at scale."},
+      {name:"Analytical Thinking",type:"Role-specific",now:"Applies advanced analysis to drive insights and actionable strategies. Builds scalable reporting that is clean, reliable and decision-useful for leadership.",next:"Defines the analytics strategy for the Care function. Uses data to drive strategic decisions and communicate insights to the executive team."},
+      {name:"CRM Architecture",type:"Role-specific",now:"Uses CRM trends and performance data to shape support strategies. Defines and implements CRM policies, workflows and standards across the team.",next:"Defines the enterprise-wide CRM vision for Care. Ensures CRM becomes a strategic asset for decision-making, forecasting and customer retention."},
+      {name:"Customer Empathy & Communication",type:"Role-specific",now:"Shapes the support strategy to balance automation with meaningful human interactions. Leads initiatives that promote empathy, personalisation and connection.",next:"Defines the company's approach to human-centred customer service. Ensures the balance between AI automation and human connection is always intentional and customer-led."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Influences cross-functional teams and drives consensus for Care initiatives.",next:"Shapes decisions across the organisation through trust, vision and data. Represents Care at the executive level and ensures the customer voice is heard in all strategic discussions."},
+      {name:"Decisiveness",type:"Seniority-gated",now:"Makes confident decisions under uncertainty, balancing risks and opportunities.",next:"Makes bold, strategic decisions aligned with business priorities. Sets the decision-making standard for the Care function and gives the team clarity when the path is unclear."},
+    ]
+  },
+  workforce_and_tooling_manager: {
+    label: "Workforce & Tooling Manager",
+    level: "M4",
+    track: "Manager",
+    nextId: "head_of_care",
+    nextLabel: "Head of Care",
+    nextLevel: "M5",
+    journeyIds: ["sr_workforce_management_specialist", "workforce_and_tooling_manager", "head_of_care", "vp_of_care"],
+    summary: "Optimises staffing efficiency and ensures the customer care team is equipped with the right tools and systems to deliver exceptional service. Combines strategic workforce planning with tool management to enhance operational performance. Utilises forecasting data, monitors real-time performance and collaborates with cross-functional teams to ensure resource allocation aligns with business needs.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises staffing efficiency and Care tooling to enhance operational performance. Drives continuous process improvements and automation across the function.",next:"Sets operational standards for workforce and tooling across the Care function. Leads complex process redesigns and ensures delivery against company-level efficiency KPIs."},
+      {name:"Business Acumen",type:"Universal",now:"Uses workforce and tooling metrics to prioritise resource allocation and tooling investments. Understands how staffing efficiency impacts CSAT and cost.",next:"Integrates workforce and tooling strategy into the broader Care and business plan. Shapes decisions that impact cost efficiency, scalability and service quality at company level."},
+      {name:"Customer Centricity",type:"Universal",now:"Designs workforce and tooling solutions that enable the Care team to deliver exceptional customer experiences at scale.",next:"Champions workforce and tooling decisions that are driven by customer experience outcomes. Ensures every operational choice improves the team's ability to serve customers effectively."},
+      {name:"Analytical Thinking",type:"Role-specific",now:"Applies advanced analysis to drive workforce and tooling insights. Builds scalable dashboards and forecasting models.",next:"Defines the analytics and forecasting framework for Care operations. Uses data to drive strategic decisions on staffing, tooling and automation investment."},
+      {name:"Innovation Mindset",type:"Role-specific",now:"Leads the adoption of new workforce management and tooling technologies. Identifies automation opportunities and drives their implementation.",next:"Defines the innovation roadmap for Care operations. Identifies emerging technologies and builds the business case for their adoption across the function."},
+      {name:"Quality Focus",type:"Role-specific",now:"Designs and implements quality frameworks for workforce planning and Care tooling. Monitors and evaluates metrics to ensure compliance.",next:"Sets the quality standard for all operational and tooling outputs. Ensures Care systems and processes are reliable, scalable and consistently improving."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Influences cross-functional teams and drives consensus on staffing strategy, tooling investments and operational improvements.",next:"Shapes the Care operational strategy through cross-functional partnerships. Drives alignment with Product, Engineering and leadership on tooling and workforce priorities."},
+      {name:"Planning & Execution",type:"Seniority-gated",now:"Defines and executes the roadmap for workforce and tooling initiatives. Ensures delivery against Care operational KPIs through structured planning.",next:"Owns the strategic planning cycle for Care operations. Ensures workforce and tooling initiatives are aligned with business goals and delivered on time and on budget."},
+    ]
+  },
+  knowledge_manager: {
+    label: "Knowledge Manager",
+    level: "M4",
+    track: "Manager",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["quality_assurance_specialist", "sr_quality_assurance_specialist", "knowledge_manager"],
+    summary: "Ensures seamless information flow, high-quality service delivery and continuous learning across the organisation. Oversees quality assurance, training and process improvement, driving operational efficiency, fostering collaboration and enhancing team performance. Optimises processes, develops training programmes and aligns cross-functional initiatives with business goals.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises knowledge management processes and balances multiple priorities efficiently. Maintains high attention to detail in all L&D and QA outputs.",next:"—"},
+      {name:"Business Acumen",type:"Universal",now:"Applies L&D and quality metrics in day-to-day decisions. Understands the broader implications of knowledge management on team performance and CSAT.",next:"—"},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively identifies knowledge gaps that impact the customer experience and designs interventions before they become support issues.",next:"—"},
+      {name:"Content Creation",type:"Role-specific",now:"Develops engaging training and knowledge content tailored to target audiences. Produces professional-quality materials and measures effectiveness using analytics.",next:"—"},
+      {name:"Pedagogy & Facilitation",type:"Role-specific",now:"Designs and facilitates learning sessions tailored to specific audience needs. Utilises a variety of teaching methods to enhance learner engagement and retention.",next:"—"},
+      {name:"Quality Focus",type:"Role-specific",now:"Designs and implements quality assurance frameworks. Monitors and evaluates quality metrics to ensure compliance and continuous improvement.",next:"—"},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies in-depth product knowledge to ensure all training and knowledge content is accurate and relevant. Keeps content current as the product evolves.",next:"—"},
+      {name:"Strategic Thinking",type:"Seniority-gated",now:"Aligns L&D and QA initiatives with team and company priorities. Contributes to long-term planning for knowledge management and quality assurance.",next:"—"},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Persuades stakeholders through logical reasoning and data-driven arguments. Drives adoption of knowledge management and quality standards across the organisation.",next:"—"},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Maintains strong relationships with agents, team leaders and managers. Drives L&D and QA adoption through trust-based communication and constructive feedback.",next:"—"},
+    ]
+  },
+  head_of_care: {
+    label: "Head of Care",
+    level: "M5",
+    track: "Manager",
+    nextId: "vp_of_care",
+    nextLabel: "VP of Care",
+    nextLevel: "VP",
+    journeyIds: ["customer_care_manager", "workforce_and_tooling_manager", "head_of_care", "vp_of_care"],
+    summary: "Defines and executes the overall strategy for the Customer Care team, ensuring a seamless, high-quality support experience that drives customer satisfaction and retention. Oversees team performance, process optimisation and cross-functional collaboration. Mentors senior team members, implements scalable support strategies and leverages data-driven insights to improve service quality.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Sets operational standards for the entire Care function. Leads complex process redesigns and ensures delivery against company-level service KPIs.",next:"Establishes the operational excellence philosophy for Care. Drives efficiency and scalability frameworks that support company growth and investor readiness."},
+      {name:"Business Acumen",type:"Universal",now:"Anticipates the impact of Care performance on company strategy. Integrates support metrics into strategic planning.",next:"Defines and drives the Care function's contribution to company-wide strategy. Influences board-level decisions with deep understanding of service economics and customer lifetime value."},
+      {name:"Customer Centricity",type:"Universal",now:"Champions a customer-first culture across the entire Care function. Ensures the customer voice shapes product, process and business decisions.",next:"Defines the company's customer experience philosophy. Ensures every product, process and business decision is evaluated through the lens of the customer."},
+      {name:"Quality Focus",type:"Role-specific",now:"Sets the quality philosophy for the Care function. Ensures every customer interaction meets the highest standards and builds systemic quality controls at scale.",next:"Establishes organisational quality standards and policies. Aligns quality assurance processes with strategic objectives at board level."},
+      {name:"Analytical Thinking",type:"Role-specific",now:"Defines the analytics strategy for the Care function. Uses data to drive strategic decisions and communicate insights to the executive team.",next:"Promotes data-driven decision-making across the organisation. Ensures Care insights influence product, commercial and operational strategy at company level."},
+      {name:"Customer Empathy & Communication",type:"Role-specific",now:"Defines the company's approach to human-centred customer service. Ensures the balance between AI automation and human connection is always intentional.",next:"Defines and champions a company-wide strategy that balances AI-driven automation with high-impact human touchpoints across the customer journey."},
+      {name:"Strategic Thinking",type:"Seniority-gated",now:"Shapes strategic initiatives for the Care function, ensuring alignment with business goals.",next:"Drives company strategy from the customer experience perspective. Ensures every major strategic initiative is grounded in customer insight and service excellence."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Shapes decisions across the organisation through trust, vision and data. Represents Care at the executive level.",next:"Defines the Care narrative at board and investor level. Ensures customer experience is a strategic priority in all company decisions and communications."},
+      {name:"Decisiveness",type:"Seniority-gated",now:"Makes bold, strategic decisions aligned with business priorities. Sets the decision-making standard for the Care function.",next:"Drives bold, transformative decisions aligned with company vision. Shapes culture, secures resources and ensures Care is always ahead of customer expectations."},
+    ]
+  },
+  vp_of_care: {
+    label: "VP of Care",
+    level: "VP",
+    track: "Manager",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["head_of_care", "vp_of_care"],
+    summary: "Owns the entire customer support vision and strategy. Ensures the organisation delivers a scalable, efficient and human-centred service experience across all channels. Balances automation and AI with meaningful human interactions, drives operational excellence and leverages customer insights to influence company-wide decisions. Develops leaders, shapes culture and secures resources to continuously elevate customer satisfaction and loyalty.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Establishes the operational excellence philosophy for Care. Drives efficiency and scalability frameworks that support company growth.",next:"—"},
+      {name:"Business Acumen",type:"Universal",now:"Defines and drives the Care function's contribution to company-wide strategy. Influences board-level decisions with deep understanding of service economics and customer LTV.",next:"—"},
+      {name:"Customer Centricity",type:"Universal",now:"Defines the company's customer experience philosophy. Ensures every product, process and business decision is evaluated through the lens of the customer.",next:"—"},
+      {name:"Quality Focus",type:"Role-specific",now:"Establishes organisational quality standards and policies. Aligns quality assurance processes with strategic objectives at board level.",next:"—"},
+      {name:"Analytical Thinking",type:"Role-specific",now:"Promotes data-driven decision-making across the organisation. Ensures Care insights influence product, commercial and operational strategy at company level.",next:"—"},
+      {name:"Innovation Mindset",type:"Role-specific",now:"Establishes innovation frameworks to promote organisational creativity. Embeds a culture of innovation across teams and processes.",next:"—"},
+      {name:"Customer Empathy & Communication",type:"Role-specific",now:"Defines and champions a company-wide strategy that balances AI-driven automation with high-impact human touchpoints across the customer journey.",next:"—"},
+      {name:"Strategic Thinking",type:"Seniority-gated",now:"Drives company strategy from the customer experience perspective. Ensures every major strategic initiative is grounded in customer insight.",next:"—"},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Shapes decisions across the organisation through trust, vision and emotional intelligence. Owns the Care narrative at board and investor level.",next:"—"},
+      {name:"Decisiveness",type:"Seniority-gated",now:"Drives bold, transformative decisions aligned with company vision. Shapes culture, secures resources and ensures Care is always ahead of customer expectations.",next:"—"},
+    ]
+  },
+};
+
+const groups = [
+  {tag: "IC", ids: ["customer_care_specialist","sr_customer_care_specialist","automation_and_ai_specialist","care_operations_and_ai_lead","quality_assurance_specialist","sr_quality_assurance_specialist","training_specialist","sr_training_specialist","sr_workforce_management_specialist"]},
+  {tag: "Manager", ids: ["customer_care_team_leader","customer_care_manager","workforce_and_tooling_manager","knowledge_manager","head_of_care","vp_of_care"]},
+];
+
+function badge(type){
+  if(type===U)return'<span class="badge b-u">universal</span>';
+  if(type===R)return'<span class="badge b-r">role-specific</span>';
+  return'<span class="badge b-s">seniority-gated</span>';
+}
+
+function render(roleId){
+  const role=roles[roleId];
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.toggle('active',b.dataset.id===roleId));
+  const jEl=document.getElementById('journey');
+  jEl.innerHTML='';
+  const ids=role.journeyIds;
+  const ci=ids.indexOf(roleId);
+  ids.forEach((id,i)=>{
+    const r=roles[id];
+    const cls=i<ci?'j-past':i===ci?'j-current':i===ci+1?'j-next':'j-future';
+    const lc=i===ci?'current':i===ci+1?'next':'';
+    jEl.innerHTML+=`<div class="jstep"><div class="jcircle ${cls}">${r.level}</div><div class="jlabel ${lc}">${r.label}</div></div>`;
+    if(i<ids.length-1) jEl.innerHTML+=`<div class="jarrow ${i===ci?'active':''}"></div>`;
+  });
+  document.getElementById('roleSummary').innerHTML=`<strong>${role.label} — ${role.level} · ${role.track==='Manager'?'manager track':'IC track'}</strong>${role.summary}`;
+  const nextLabel=role.nextId?`${role.nextLabel} — ${role.nextLevel}`:`${role.nextLabel}`;
+  let nowRows='',nextRows='';
+  role.competencies.forEach(c=>{
+    const isNA=c.now.startsWith('Not yet applicable');
+    nowRows+=`<div class="comp-row"><div class="comp-name">${c.name} ${badge(c.type)}</div><div class="${isNA?'comp-na':'comp-desc'}">${c.now}</div></div>`;
+    nextRows+=`<div class="comp-row"><div class="comp-name">${c.name}${c.nextNew?' <span class="badge b-new">new</span>':''}</div><div class="comp-desc">${c.next}</div></div>`;
+  });
+  document.getElementById('comparison').innerHTML=`
+    <div>
+      <div class="col-header col-now">${role.label} — ${role.level} · now</div>
+      <div class="col-body">${nowRows}</div>
+    </div>
+    <div>
+      <div class="col-header col-next">${nextLabel} · next</div>
+      <div class="col-body">${nextRows}</div>
+    </div>`;
+}
+
+const groupsEl=document.getElementById('roleGroups');
+groups.forEach(g=>{
+  const row=document.createElement('div');
+  row.className='role-group';
+  row.innerHTML=`<span class="group-tag">${g.tag}</span>`;
+  g.ids.forEach(id=>{
+    const r=roles[id];
+    const btn=document.createElement('button');
+    btn.className='role-btn';
+    btn.dataset.id=id;
+    btn.textContent=`${r.label} (${r.level})`;
+    btn.onclick=()=>render(id);
+    row.appendChild(btn);
+  });
+  groupsEl.appendChild(row);
+});
+
+render('customer_care_specialist');
+</script>
+</body>
+</html>
